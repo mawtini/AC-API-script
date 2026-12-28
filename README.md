@@ -13,7 +13,7 @@ to start if its database login has permission to write.
 | `/query/customers?search=abc` | Active customers |
 | `/query/overdue_by_customer` | Who owes us, by days overdue |
 | `/query/overdue_invoices?customer=300-A001` | Unpaid documents past their due date |
-| `/query/monthly_sales?from=2026-01-01&to=2026-12-31` | Net sales per month |
+| `/query/monthly_sales?from=2026-01-01&to=2026-12-31` | Net sales per month, before and including tax |
 | `/query/stock_balance?item=ABC` | Quantity by item and location |
 | `/query/low_stock` | Items at or below reorder level |
 

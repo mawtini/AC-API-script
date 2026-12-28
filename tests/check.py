@@ -48,8 +48,9 @@ eq(rows("overdue_invoices", "DocNo", asof="2026-03-31", customer="300-A001"), [(
 eq(rows("overdue_by_customer", "AccNo", "Documents", "OldestDaysOverdue", "LocalOverdue", "Days1To30", "Days31To60", "DaysOver60", asof="2026-03-31"),
    [("300-B001", 1, 80, 900, 0, 0, 900), ("300-A001", 2, 59, 150, 50, 100, 0)])
 
-eq(rows("monthly_sales", "Month", "Invoices", "CashSales", "DebitNotes", "CreditNotes", "NetSales", **{"from": "2026-01-20", "to": "2026-01-31"}),
-   [("2026-01", 1500, 200, 50, 120, 1630)])
+eq(rows("monthly_sales", "Month", "Invoices", "CashSales", "DebitNotes", "CreditNotes", "NetSales", "Tax", "NetSalesIncludingTax", "InvoicesIncludingTax",
+        **{"from": "2026-01-20", "to": "2026-01-31"}),
+   [("2026-01", 1500, 200, 50, 120, 1630, 69, 1699, 1560)])
 eq(rows("monthly_sales", "Month", "NetSales", **{"from": "2026-01-01", "to": "2026-02-28"}), [("2026-01", 1630), ("2026-02", 300)])
 
 eq(rows("stock_balance", "ItemCode", "Location", "Quantity"), [("BOLT", "HQ", 20), ("BOLT", "KL", 5), ("NUT", "HQ", 100)])
