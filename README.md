@@ -4,8 +4,8 @@ A small program that lets an AI agent read AutoCount data:
 
     AI agent  ->  bridge (JSON over HTTP)  ->  AutoCount's SQL Server database
 
-It can't change AutoCount. It runs only the fixed queries in `queries\`, and it refuses
-to start if its database login has permission to write.
+It can't change AutoCount: it refuses to start if its database login has permission to write.
+By default it runs only the fixed queries in `queries\`. You can also [let the agent ask anything](#let-the-agent-ask-anything).
 
 | Address | Answers |
 |---|---|
@@ -55,13 +55,36 @@ Only then point `Database` at the live account book, after running step 2 on it 
 - `bridge.ini` holds the password and key. Limit who can open this folder, and never commit or share that file.
 - Leave `ListenOn` as `localhost` if the agent runs on the same machine. The traffic isn't encrypted,
   so use a VPN or secure tunnel for an agent elsewhere. Never open the port to the internet.
-- Requests are logged in `logs\`, including search text but not results or keys.
+- Requests are logged in `logs\`, including search text and the agent's SQL, but not results or keys.
 
 ## Add a question
 
 Add a `.sql` file to `queries\` and restart. The file name becomes the address. Copy an existing file
 for the `-- description:` and `-- param:` lines. If it uses a new table, add a `GRANT SELECT` line
 to `sql\create-readonly-login.sql` and run it again.
+
+## Let the agent ask anything
+
+With this on, the agent can write its own SELECT queries, so it isn't limited to the files in `queries\`.
+
+1. Run `sql\allow-any-question.sql` on the account book, the same way as `create-readonly-login.sql`.
+2. Set `AllowAnySelect = yes` in `bridge.ini` and restart the bridge.
+
+| Address | Purpose |
+|---|---|
+| `GET /schema` | Guide for the agent, and the tables it can read |
+| `GET /schema?table=vInvoice` | Columns of one table or view |
+| `POST /sql` with `{"sql": "SELECT ..."}` | Runs one SELECT statement |
+
+Give the agent `agent-guide.txt` as part of its instructions. It explains voids, tax and currency, which are
+the usual causes of wrong totals.
+
+- It still can't change data, or read tables holding passwords, API keys, licence keys or system settings.
+- It can read everything else, including personal data and bank details, and what it reads goes to the AI provider.
+  Anyone who can use the agent can ask for any of it.
+- The agent can write a query that runs but gives a wrong answer. Turn questions that matter or come up often
+  into files in `queries\`, checked against AutoCount.
+- Every query is recorded in `logs\`.
 
 ## Run as a Windows service
 

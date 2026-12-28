@@ -15,3 +15,7 @@ ApiKey = CHANGE_ME
 
 MaxRows = 1000
 TimeoutSeconds = 30
+
+# yes lets the agent write its own SELECT queries, so it can answer any question.
+# Run sql\allow-any-question.sql on the account book first.
+AllowAnySelect = no

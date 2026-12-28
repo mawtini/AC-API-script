@@ -35,6 +35,8 @@ eq(call("/query/customers", bogus="1")[0], 400)
 eq(call("/query/overdue_invoices", asof="31/03/2026")[0], 400)
 eq(call("/query/customers", search="x" * 101)[0], 400)
 eq(len(call("/queries")[1]["queries"]), 6)
+eq(call("/schema")[0], 403)
+eq(call("/sql", method="POST")[0], 403)
 
 eq(rows("customers", "AccNo", "CompanyName", "CreditLimit"), [("300-A001", "Alpha 贸易 Sdn Bhd", 5000), ("300-B001", "Beta & Sons", 9000)])
 eq(rows("customers", "AccNo", search="贸易"), [("300-A001",)])

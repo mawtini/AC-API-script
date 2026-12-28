@@ -9,7 +9,10 @@ CREATE TABLE dbo.CS (DocDate datetime, LocalAnalysisNetTotal decimal(19,2), Loca
 CREATE TABLE dbo.Item (ItemCode nvarchar(30), Description nvarchar(100), ItemGroup nvarchar(12), BaseUOM nvarchar(8), StockControl char(1), IsActive char(1));
 CREATE TABLE dbo.ItemUOM (ItemCode nvarchar(30), UOM nvarchar(8), Rate decimal(18,8), ReOLevel decimal(18,8));
 CREATE TABLE dbo.StockDTL (ItemCode nvarchar(30), UOM nvarchar(8), Location nvarchar(8), Qty decimal(18,8), DocDate datetime);
-CREATE TABLE dbo.Users (Secret nvarchar(20));
+CREATE TABLE dbo.Users (UserID nvarchar(20), Passwd nvarchar(20));
+CREATE TABLE dbo.NewThing (Id int, SomeApiKey nvarchar(20)); -- must be blocked by its column name
+CREATE TABLE dbo.Pictures (Id int, Photo varbinary(max));
+INSERT dbo.Pictures VALUES (1, 0x010203);
 
 INSERT dbo.Debtor VALUES
  ('300-A001', N'Alpha 贸易 Sdn Bhd', '03-1', 'a@example.com', 'LIM', 'MYR', 'Net 30', 5000, 'T'),
