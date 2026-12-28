@@ -1,0 +1,17 @@
+# Copy this file to bridge.ini and fill it in. Never commit or share bridge.ini.
+
+# localhost means only programs on this machine can connect.
+ListenOn = http://localhost:8765/
+
+# The server name shown on the AutoCount login screen, for example .\A2006
+SqlServer = CHANGE_ME
+# The database name of the account book. Start with your TEST COPY.
+Database = CHANGE_ME
+SqlUser = ai_reader
+SqlPassword = CHANGE_ME
+
+# A long random value, at least 32 characters. The agent sends it as X-Api-Key.
+ApiKey = CHANGE_ME
+
+MaxRows = 1000
+TimeoutSeconds = 30

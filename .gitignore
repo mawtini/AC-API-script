@@ -1,0 +1,4 @@
+bridge.ini
+logs/
+*.exe
+*.pdb
