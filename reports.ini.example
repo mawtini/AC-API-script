@@ -1,0 +1,17 @@
+# Copy this file to reports.ini and fill it in. Never commit or share reports.ini.
+
+# Same as in bridge.ini. Start with your TEST COPY.
+SqlServer = .\A2006
+Database = CHANGE_ME
+
+# An AutoCount login: the user ID and password you type when opening AutoCount.
+# Use one that may only view and export reports.
+AutoCountUser = CHANGE_ME
+AutoCountPassword = CHANGE_ME
+
+# Only if AutoCount asks for a SQL Server login. Normally leave these empty.
+SqlUser =
+SqlPassword =
+
+# The report name exactly as shown in AutoCount.
+DebtorAgingTemplate = Debtor Aging Report - 6 Months

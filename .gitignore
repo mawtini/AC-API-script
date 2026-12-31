@@ -1,4 +1,8 @@
 bridge.ini
 logs/
+reports.ini
+reports/
+reports-error.log
+autocount-folder.txt
 *.exe
 *.pdb

@@ -86,6 +86,27 @@ the usual causes of wrong totals.
   into files in `queries\`, checked against AutoCount.
 - Every query is recorded in `logs\`.
 
+## Reports in AutoCount's own templates
+
+`AutoCountReports.exe` is a separate program that makes PDFs with AutoCount's API and report templates.
+It needs the **API Module**, and must run on a machine with AutoCount installed. For now it makes one
+report, debtor aging, from a command prompt. The agent can't use it yet.
+
+1. Double-click `build-reports.cmd`. It finds AutoCount and builds against your installed version.
+2. Copy `reports.ini.example` to `reports.ini` and fill it in, using the test copy.
+3. Run it:
+
+   ```bat
+   AutoCountReports.exe debtor-aging --date 2016-05-31
+   ```
+
+The PDF is saved in `reports\`. Add `--details` to list each document, or `--customer 300-A001` for one customer.
+Compare it with the same report from AutoCount's own screen before relying on it.
+
+- Unlike the bridge, its login is not read-only. The program only asks AutoCount for a report,
+  but use an AutoCount user that may only view and export reports, and protect `reports.ini`.
+- It has been compiled against AutoCount 2.2.34 but not yet run with a licensed AutoCount.
+
 ## Run as a Windows service
 
 Once it works, in a command prompt opened as administrator (adjust the path):
