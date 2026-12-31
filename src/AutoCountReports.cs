@@ -50,7 +50,8 @@ namespace AutoCountReports
 
     static class Program
     {
-        static readonly string Root = AppDomain.CurrentDomain.BaseDirectory;
+        static readonly string ExePath = Assembly.GetExecutingAssembly().Location;
+        static readonly string Root = Path.GetDirectoryName(ExePath);
 
         [STAThread] // AutoCount's report components are Windows Forms based.
         static int Main(string[] args)
@@ -59,7 +60,16 @@ namespace AutoCountReports
             {
                 Options o = Options.Parse(args);
                 Dictionary<string, string> settings = LoadSettings(Path.Combine(Root, "reports.ini"));
-                UseAutoCountFolder(Path.Combine(Root, "autocount-folder.txt"));
+                string folder = AutoCountFolder(Path.Combine(Root, "autocount-folder.txt"));
+                if (AppDomain.CurrentDomain.IsDefaultAppDomain())
+                {
+                    // AutoCount looks for its files, such as the built-in report templates, in the
+                    // program's base folder. Run again in a domain whose base is AutoCount's folder.
+                    var setup = new AppDomainSetup();
+                    setup.ApplicationBase = folder;
+                    return AppDomain.CreateDomain("AutoCount", null, setup).ExecuteAssembly(ExePath, args);
+                }
+                UseLibrariesFrom(folder);
                 Console.WriteLine("Created " + DebtorAgingPdf(settings, o));
                 return 0;
             }
@@ -94,11 +104,17 @@ namespace AutoCountReports
         }
 
         // build-reports.cmd records where AutoCount is installed.
-        static void UseAutoCountFolder(string file)
+        static string AutoCountFolder(string file)
         {
             string folder = File.Exists(file) ? File.ReadAllText(file).Trim() : "";
             if (!File.Exists(Path.Combine(folder, "AutoCount.MainEntry.dll")))
                 throw new UsageException("AutoCount was not found. Run build-reports.cmd again.");
+            return folder;
+        }
+
+        // Accepts the installed version of a library when another one asks for a different version.
+        static void UseLibrariesFrom(string folder)
+        {
             AppDomain.CurrentDomain.AssemblyResolve += delegate(object sender, ResolveEventArgs e)
             {
                 string dll = Path.Combine(folder, new AssemblyName(e.Name).Name + ".dll");
@@ -106,7 +122,7 @@ namespace AutoCountReports
             };
         }
 
-        // Not inlined: AutoCount's types must not load until UseAutoCountFolder has run.
+        // Not inlined: AutoCount's types must not load until UseLibrariesFrom has run.
         [MethodImpl(MethodImplOptions.NoInlining)]
         static string DebtorAgingPdf(Dictionary<string, string> s, Options o)
         {
