@@ -17,7 +17,7 @@ if not exist "%AC%\AutoCount.MainEntry.dll" (
 )
 echo Using AutoCount in %AC%
 pushd "%AC%"
-"%CSC%" /nologo /optimize+ /out:"%~dp0AutoCountReports.exe" /r:System.Data.dll /r:AutoCount.dll /r:AutoCount.UI.dll /r:AutoCount.Accounting.dll /r:AutoCount.Accounting.UI.dll /r:AutoCount.MainEntry.dll "%~dp0src\AutoCountReports.cs"
+"%CSC%" /nologo /optimize+ /out:"%~dp0AutoCountReports.exe" /r:System.Data.dll /r:System.ServiceProcess.dll /r:System.Web.Extensions.dll /r:System.Windows.Forms.dll /r:AutoCount.dll /r:AutoCount.UI.dll /r:AutoCount.Accounting.dll /r:AutoCount.Accounting.UI.dll /r:AutoCount.MainEntry.dll "%~dp0src\Common.cs" "%~dp0src\ReportEngine.cs" "%~dp0src\AutoCountReports.cs"
 set RESULT=%ERRORLEVEL%
 popd
 if not "%RESULT%"=="0" exit /b 1

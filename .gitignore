@@ -3,6 +3,8 @@ logs/
 reports.ini
 reports/
 reports-error.log
+test-results.csv
+gateway.ini
 autocount-folder.txt
 *.exe
 *.pdb

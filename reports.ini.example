@@ -1,5 +1,10 @@
 # Copy this file to reports.ini and fill it in. Never commit or share reports.ini.
 
+# localhost means only programs on this machine can connect.
+ListenOn = http://localhost:8766/
+# A long random value, at least 32 characters. Different from the one in bridge.ini.
+ApiKey = CHANGE_ME
+
 # Same as in bridge.ini. Start with your TEST COPY.
 SqlServer = .\A2006
 Database = CHANGE_ME
@@ -12,6 +17,3 @@ AutoCountPassword = CHANGE_ME
 # Only if AutoCount asks for a SQL Server login. Normally leave these empty.
 SqlUser =
 SqlPassword =
-
-# The report name exactly as shown in AutoCount.
-DebtorAgingTemplate = Debtor Aging Report - 6 Months

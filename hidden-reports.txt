@@ -1,0 +1,3 @@
+# Reports the agent may not use. One template name or report type per line, exactly as shown by
+#   AutoCountReports.exe list
+# Changes apply at once. This stops the PDF only: the agent can still read the same figures with SQL.

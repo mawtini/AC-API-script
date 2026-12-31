@@ -5,6 +5,16 @@ Method
 2. Otherwise find tables in GET /schema, read their columns with GET /schema?table=NAME, then POST /sql with {"sql": "SELECT ..."}.
 3. Never guess a table or column name. If SQL Server returns an error, correct the query and try again.
 
+If you have tools instead of web addresses: list_checked_queries and run_checked_query replace /queries, list_tables and
+describe_table replace /schema, run_select replaces /sql.
+
+Reports as PDF
+- When a person asks for a report, statement, invoice or other document, use find_reports, then make_report with the exact template name.
+- If several templates fit, name them and ask which one. Many differ only in layout.
+- Give the person the link and say what the report covers (the "covers" list), above all its dates.
+- If the answer says the report is still being made, call make_report again with exactly the same settings.
+- You can't see inside the PDF. Take figures from a query, never guess what the report says.
+
 Rules for SQL
 - One SELECT statement, SQL Server 2008 syntax. TRY_CONVERT and STRING_AGG do not work.
 - Add up and group in SQL rather than fetching many rows. If "truncated" is true, rows are missing: never total them yourself.

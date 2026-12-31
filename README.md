@@ -1,8 +1,17 @@
-# AutoCount read-only bridge
+# AutoCount for an AI agent
 
-A small program that lets an AI agent read AutoCount data:
+Three small programs that let an AI agent read AutoCount data and make its reports:
 
-    AI agent  ->  bridge (JSON over HTTP)  ->  AutoCount's SQL Server database
+    Gemini -> tunnel -> AutoCountGateway -> AutoCountBridge  -> database (read-only)      figures
+              (https)   (checks who asks) -> AutoCountReports -> AutoCount API + templates  PDF reports
+
+| Program | Needs | Start with |
+|---|---|---|
+| AutoCountBridge | a read-only database login | [Set up](#set-up) |
+| AutoCountReports | AutoCount and its API Module | [Reports](#reports-in-autocounts-own-templates) |
+| AutoCountGateway | the two above, a tunnel, a Google OAuth client | [Connect Gemini](#connect-gemini) |
+
+## The bridge
 
 It can't change AutoCount: it refuses to start if its database login has permission to write.
 By default it runs only the fixed queries in `queries\`. You can also [let the agent ask anything](#let-the-agent-ask-anything).
@@ -88,26 +97,92 @@ the usual causes of wrong totals.
 
 ## Reports in AutoCount's own templates
 
-`AutoCountReports.exe` is a separate program that makes PDFs with AutoCount's API and report templates.
-It needs the **API Module**, and must run on a machine with AutoCount installed. For now it makes one
-report, debtor aging, from a command prompt. The agent can't use it yet.
+`AutoCountReports.exe` makes PDFs with AutoCount's API and report templates, built-in and your own.
+It needs the **API Module**, and must run on a machine with AutoCount installed.
 
 1. Double-click `build-reports.cmd`. It finds AutoCount and builds against your installed version.
 2. Copy `reports.ini.example` to `reports.ini` and fill it in, using the test copy.
-3. Run it:
+3. Try every template once. This can take a long time; you can stop it with Ctrl+C and run it again to continue:
 
    ```bat
-   AutoCountReports.exe debtor-aging --date 2016-05-31
+   AutoCountReports.exe test-all --from 2015-06-01 --to 2016-05-31
    ```
 
-The PDF is saved in `reports\`. Add `--details` to list each document, or `--customer 300-A001` for one customer.
-Compare it with the same report from AutoCount's own screen before relying on it.
+   `test-results.csv` then says for each template:
 
-- Unlike the bridge, its login is not read-only. The program only asks AutoCount for a report,
-  but use an AutoCount user that may only view and export reports, and protect `reports.ini`.
-- It has been compiled against AutoCount 2.2.34 but not yet run with a licensed AutoCount.
+   | Result | Meaning |
+   |---|---|
+   | OK | A PDF was made. Its figures still need comparing with AutoCount. |
+   | NO DATA | Nothing in the account book for it, so it is untested |
+   | FAILED | See the message; details are in `reports-error.log` |
+   | ONLY IN AUTOCOUNT | Prints what a person enters on a screen, such as bank reconciliation, so it can't be automated |
+
+4. Make a single report:
+
+   ```bat
+   AutoCountReports.exe list debtor aging
+   AutoCountReports.exe make "Debtor Aging Report - 6 Months" --to 2016-05-31 --customer 300-A001
+   ```
+
+   Also `--from`, `--number` (one document), `--supplier`, `--item`, `--account`, and `--option Name=Value`.
+   A wrong option name lists the ones the report has. A report that can't be limited in the way you ask
+   gives an error rather than leaving the limit out.
+
+To answer the agent, start `AutoCountReports.exe` without anything after it and leave it running.
+Restart it after adding templates in AutoCount.
+
+**Hiding reports:** list template names or report types in `hidden-reports.txt`. That stops the PDF only.
+The agent can still read the same figures with SQL while `AllowAnySelect = yes`.
+
+- Its AutoCount login is not read-only. The program only asks AutoCount for reports, but use an AutoCount user
+  that may only view and export reports, and protect `reports.ini`.
+- AutoCount's access rights for each report screen are **not** checked. Everyone the gateway lets in can make every
+  report that isn't hidden.
+- PDFs in `reports\` hold company data. Those older than 7 days are deleted when a new one is made for the agent.
+- `report-types.txt` says which AutoCount class supplies each report type. Written for AutoCount 2.2.34.
+
+## Connect Gemini
+
+For Gemini Enterprise, which calls the gateway as a custom MCP server. Use the test copy until everything is checked.
+
+1. **Tunnel.** Give the gateway a public https address without opening a port on the router, for example with Cloudflare
+   Tunnel. Send it to `http://localhost:8770` and set the **HTTP Host Header** to `localhost:8770`.
+   Never publish ports 8765 or 8766.
+2. **Google sign-in.** In Google Cloud, create an OAuth client of type *Web application* with the redirect address
+   `https://vertexaisearch.cloud.google.com/oauth-redirect`. If everyone is in your company's Google Workspace, make its
+   consent screen *Internal*.
+3. **Settings.** Copy `gateway.ini.example` to `gateway.ini` and fill it in. The client *secret* does not go here.
+4. **Run.** Start `AutoCountBridge.exe`, `AutoCountReports.exe` and `AutoCountGateway.exe`, then in a command prompt:
+
+   ```bat
+   AutoCountGateway.exe --check
+   ```
+
+5. **Gemini Enterprise.** Add a custom MCP server data store with:
+
+   | Setting | Value |
+   |---|---|
+   | MCP server address | `https://YOUR-ADDRESS/mcp` |
+   | Authorization URL | `https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent` |
+   | Token URL | `https://oauth2.googleapis.com/token` |
+   | Client ID and secret | from step 2 |
+   | Scopes | `openid email` |
+
+   Then use **Reload custom actions** and turn on the eight tools. Google's screens change; follow its current guide if they differ.
+
+What protects it: only Google accounts in `AllowedUsers`, using a token issued for your own OAuth client, get past the gateway.
+It has no tool that changes anything, holds no AutoCount or database password, and records every request with the person's email in `logs\`.
+
+What to accept or change:
+
+- Whatever the agent reads goes to Google.
+- A PDF link works for 15 minutes for anyone who has it.
+- Everyone in `AllowedUsers` can see the same data. There are no per-person limits.
 
 ## Run as a Windows service
+
+This is for the bridge. The gateway can be set up the same way with its own name and port 8770.
+Keep `AutoCountReports.exe` in a window for now: AutoCount's API has not been tried as a service.
 
 Once it works, in a command prompt opened as administrator (adjust the path):
 
@@ -126,3 +201,5 @@ so `--check` is the proof for your version.
 ## Tests
 
 `tests/run.sh` (Linux, needs docker, mono and python3) runs the bridge against a throwaway SQL Server with made-up data.
+`tests/gateway.sh` runs the gateway and the report service with AutoCount, Google and the bridge replaced by fakes.
+Neither can test AutoCount's templates; `AutoCountReports.exe test-all` does that on your server.

@@ -1,0 +1,24 @@
+# Copy this file to gateway.ini and fill it in. Never commit or share gateway.ini.
+
+ListenOn = http://localhost:8770/
+
+# The https address of your tunnel, for example https://autocount.example.com
+PublicUrl = CHANGE_ME
+
+# From Google Cloud: the OAuth client that Gemini signs people in with. Not secret.
+GoogleClientId = CHANGE_ME
+
+# Only these Google accounts can use it. Full email addresses, separated by commas.
+AllowedUsers = CHANGE_ME
+
+# ApiKey from bridge.ini and from reports.ini.
+BridgeUrl = http://localhost:8765/
+BridgeKey = CHANGE_ME
+ReportsUrl = http://localhost:8766/
+ReportsKey = CHANGE_ME
+
+# How long a link to a PDF works. Anyone who has the link can open it until then.
+LinkMinutes = 15
+
+# If a report takes longer than this, the agent is told to ask again.
+WaitSeconds = 50
